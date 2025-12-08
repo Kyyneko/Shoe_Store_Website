@@ -3,7 +3,10 @@
   "builds": [
     {
       "src": "api/index.py",
-      "use": "@vercel/python"
+      "use": "@vercel/python",
+      "config": {
+        "runtime": "python3.9"
+      }
     },
     {
       "src": "package.json",
@@ -23,11 +26,6 @@
       "dest": "/build/$1"
     }
   ],
-  "functions": {
-    "api/index.py": {
-      "runtime": "python3.9"
-    }
-  },
   "env": {
     "FLASK_ENV": "production",
     "FLASK_DEBUG": "false"
