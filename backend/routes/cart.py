@@ -14,7 +14,7 @@ def get_current_time_wita():
 @jwt_required()  # Menambahkan dekorator jwt_required
 def get_cart(user_id):
     current_user = get_jwt_identity()  # Mendapatkan user dari token JWT
-    if current_user != user_id:
+    if int(current_user) != user_id:
         return jsonify({'message': 'You are not authorized to view this cart'}), 403
     
     cart_items = Cart.query.filter_by(id_user=user_id).all()
@@ -47,6 +47,10 @@ def add_to_cart():
     # Validasi input
     if not data.get('shoe_detail_id') or not data.get('quantity'):
         return jsonify({'message': 'Shoe detail ID and quantity are required'}), 400
+
+    # Authorization check - ensure user can only add to their own cart
+    if int(current_user) != data.get('id_user'):
+        return jsonify({'message': 'You are not authorized to add items to this cart'}), 403
     
     # Ambil user dan shoe detail
     user = User.query.get(data['id_user'])
@@ -97,7 +101,7 @@ def remove_from_cart(id_cart):
     current_user = get_jwt_identity()
     item = Cart.query.get(id_cart)
     
-    if item and item.id_user == current_user:
+    if item and item.id_user == int(current_user):
         db.session.delete(item)
         db.session.commit()
         return jsonify({'message': 'Item removed from cart successfully'}), 200
@@ -111,7 +115,7 @@ def update_cart(id_cart):
     current_user = get_jwt_identity()
     
     item = Cart.query.get(id_cart)
-    if item and item.id_user == current_user:
+    if item and item.id_user == int(current_user):
         user = User.query.get(data.get('id_user', item.id_user))
         if not user:
             return jsonify({'message': 'User not found'}), 404
@@ -139,7 +143,7 @@ def get_cart_item(id_cart):
     current_user = get_jwt_identity()
     item = Cart.query.get(id_cart)
     
-    if item and item.id_user == current_user:
+    if item and item.id_user == int(current_user):
         shoe = ShoeDetail.query.get(item.shoe_detail_id)
         if shoe:
             return jsonify({
@@ -162,7 +166,7 @@ def get_cart_item(id_cart):
 @jwt_required()  # Menambahkan dekorator jwt_required
 def get_all_cart_items():
     current_user = get_jwt_identity()
-    cart_items = Cart.query.filter_by(id_user=current_user).all()
+    cart_items = Cart.query.filter_by(id_user=int(current_user)).all()
     result = []
     for item in cart_items:
         shoe = ShoeDetail.query.get(item.shoe_detail_id)

@@ -102,6 +102,7 @@ def get_recommendation(id_shoe_recomendation):
                 'shoe_price': shoe.shoe_price,
                 'shoe_size': shoe.shoe_size,
                 'stock': shoe.stock,
+                'category_id': shoe.category_id,
                 'date_added': shoe.date_added,
                 'last_updated': shoe.last_updated
             }), 200

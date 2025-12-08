@@ -12,3 +12,4 @@ matplotlib
 seaborn
 SQLAlchemy
 Flask-JWT-Extended
+imblearn

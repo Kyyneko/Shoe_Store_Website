@@ -2,7 +2,9 @@ import pandas as pd
 from sqlalchemy import create_engine
 from sklearn.decomposition import NMF
 from imblearn.over_sampling import SMOTE
+from pathlib import Path
 from models import ShoeRecomendationForUsers, db
+from config import Config
 import joblib
 import logging
 import numpy as np
@@ -12,11 +14,9 @@ from sklearn.preprocessing import StandardScaler
 logging.basicConfig(level=logging.DEBUG)
 
 def train_nmf_model():
-    # Tentukan jalur file database SQLite Anda
-    database_path = r'D:\Kuliah\V\RNR-Webstore\backend\instance\site.db'
-    
-    # Membuat koneksi ke database SQLite menggunakan SQLAlchemy
-    engine = create_engine(f'sqlite:///{database_path}')
+
+    engine = create_engine(Config.SQLALCHEMY_DATABASE_URI)
+
 
     try:
         # Membaca data interaksi pengguna dari tabel 'user_interaction' di database

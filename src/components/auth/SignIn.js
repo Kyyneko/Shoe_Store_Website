@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import axios from "axios";
 import { useNavigate, Link } from "react-router-dom";
 import Swal from "sweetalert2";
-import { FaEye, FaEyeSlash } from "react-icons/fa"; // Import eye icons
+import { FaEye, FaEyeSlash } from "react-icons/fa";
 
 function SignIn({ onLogin }) {
   const [credentials, setCredentials] = useState({
@@ -10,7 +10,7 @@ function SignIn({ onLogin }) {
     password: "",
   });
   const [loading, setLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false); // State for password visibility
+  const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -18,7 +18,7 @@ function SignIn({ onLogin }) {
   };
 
   const togglePasswordVisibility = () => {
-    setShowPassword(!showPassword); // Toggle the password visibility state
+    setShowPassword(!showPassword);
   };
 
   const handleSubmit = async (e) => {
@@ -30,7 +30,7 @@ function SignIn({ onLogin }) {
         credentials
       );
 
-      Swal.fire({
+      await Swal.fire({
         title: "Success!",
         text: "Login successful!",
         icon: "success",
@@ -39,20 +39,16 @@ function SignIn({ onLogin }) {
 
       const { username, role, access_token, user_id } = response.data;
 
-      // Simpan informasi user, termasuk role di localStorage
-      localStorage.setItem("username", username);
-      localStorage.setItem("role", role); // Menyimpan role (admin/user)
-      localStorage.setItem("token", access_token);
-      localStorage.setItem("user_id", user_id);
-      localStorage.setItem("isLoggedIn", true);
-
-      onLogin(username, role);
+      // Pass data sebagai 4 parameter terpisah, BUKAN sebagai object
+      if (onLogin) {
+        onLogin(username, role, access_token, user_id);
+      }
 
       // Navigasi berdasarkan role
       if (role === "admin") {
-        navigate("/admin"); // Arahkan ke halaman admin jika role admin
+        navigate("/admin");
       } else {
-        navigate("/"); // Arahkan ke halaman utama jika role bukan admin
+        navigate("/");
       }
     } catch (error) {
       Swal.fire({
@@ -69,7 +65,7 @@ function SignIn({ onLogin }) {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-radial from-gray-800 via-gray-700 to-black">
+    <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-gray-800 via-gray-700 to-black">
       <div className="bg-white p-8 rounded-lg shadow-xl w-full max-w-md space-y-6">
         <h1 className="text-4xl font-extrabold mb-4 text-center text-gray-800">
           Welcome Back!
@@ -93,6 +89,7 @@ function SignIn({ onLogin }) {
               placeholder="Enter your username"
               value={credentials.username}
               onChange={handleChange}
+              required
               className="border border-gray-300 p-4 rounded-lg text-black focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm"
             />
           </div>
@@ -105,19 +102,20 @@ function SignIn({ onLogin }) {
               Password
             </label>
             <input
-              type={showPassword ? "text" : "password"} // Toggle input type
+              type={showPassword ? "text" : "password"}
               id="password"
               name="password"
               placeholder="Enter your password"
               value={credentials.password}
               onChange={handleChange}
+              required
               className="border border-gray-300 p-4 rounded-lg text-black focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm pr-12"
             />
-            {/* Eye icon to toggle visibility */}
             <button
               type="button"
               onClick={togglePasswordVisibility}
-              className="absolute inset-y-0 right-4 text-gray-600 hover:text-gray-800 focus:outline-none"
+              className="absolute right-4 top-[42px] text-gray-600 hover:text-gray-800 focus:outline-none"
+              aria-label={showPassword ? "Hide password" : "Show password"}
             >
               {showPassword ? <FaEyeSlash size={20} /> : <FaEye size={20} />}
             </button>
@@ -143,7 +141,7 @@ function SignIn({ onLogin }) {
         </form>
 
         <p className="mt-6 text-center text-gray-700">
-          Don’t have an account?{" "}
+          Don't have an account?{" "}
           <Link to="/signup" className="text-blue-500 hover:underline">
             Register
           </Link>

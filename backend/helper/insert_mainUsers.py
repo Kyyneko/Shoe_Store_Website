@@ -3,7 +3,7 @@ from datetime import datetime
 import sqlite3
 
 # Ganti dengan path file database SQLite Anda
-db_path = 'D:\\Kuliah\\V\\RNR-Webstore\\backend\\instance\\site.db'
+db_path = 'D:\Project\Website\RNR-Webstore\backend\instance\site.db'
 
 # Membuka koneksi ke database SQLite
 conn = sqlite3.connect(db_path)
