@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import axios from "axios";
 import { useNavigate, Link } from "react-router-dom";
 import "./css/SignInAdmin.css";
+import { API_URL } from "../../config/api";
 
 function SignInAdmin({ onLogin }) {
   const [credentials, setCredentials] = useState({
@@ -18,7 +19,7 @@ function SignInAdmin({ onLogin }) {
     e.preventDefault();
     try {
       const response = await axios.post(
-        "http://localhost:5000/api/users/login",
+        `${API_URL}/users/login`,
         credentials
       );
       alert(response.data.message);

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
+import { API_URL } from '../../config/api';
 
 function SignUp() {
   const [formData, setFormData] = useState({
@@ -23,7 +24,7 @@ function SignUp() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const response = await axios.post('http://localhost:5000/api/users/register', formData);
+      const response = await axios.post(`${API_URL}/users/register`, formData);
       alert(response.data.message);
       if (response.status === 200) {
         navigate('/signin');

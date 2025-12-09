@@ -2,6 +2,7 @@ import "./css/SignUpAdmin.css";
 import React, { useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { API_URL } from "../../config/api";
 
 function SignUpAdmin() {
   const [formData, setFormData] = useState({
@@ -26,7 +27,7 @@ function SignUpAdmin() {
     e.preventDefault();
     try {
       const response = await axios.post(
-        "http://localhost:5000/api/users/register",
+        `${API_URL}/users/register`,
         formData
       );
       alert(response.data.message);

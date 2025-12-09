@@ -3,6 +3,7 @@ import axios from "axios";
 import { useNavigate, Link } from "react-router-dom";
 import Swal from "sweetalert2";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
+import { API_URL } from "../../config/api";
 
 function SignIn({ onLogin }) {
   const [credentials, setCredentials] = useState({
@@ -26,7 +27,7 @@ function SignIn({ onLogin }) {
     setLoading(true);
     try {
       const response = await axios.post(
-        "http://localhost:5000/api/users/login",
+        `${API_URL}/users/login`,
         credentials
       );
 
