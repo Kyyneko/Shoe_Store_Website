@@ -1,17 +1,15 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import Swal from "sweetalert2";
-import { useNavigate } from "react-router-dom";
 
 function AdminPayments() {
-  const navigate = useNavigate();
   const [payments, setPayments] = useState([]);
-  const [newPayment, setNewPayment] = useState({
-    order_id: "",
-    payment_method: "",
-    payment_status: "",
-    payment_date: "",
-  });
+  // const [newPayment, setNewPayment] = useState({
+  //   order_id: "",
+  //   payment_method: "",
+  //   payment_status: "",
+  //   payment_date: "",
+  // });
   const [editPayment, setEditPayment] = useState(null);
 
   useEffect(() => {
@@ -27,39 +25,39 @@ function AdminPayments() {
     }
   };
 
-  const handleCreatePayment = async () => {
-    if (
-      !newPayment.order_id ||
-      !newPayment.payment_method ||
-      !newPayment.payment_status ||
-      !newPayment.payment_date
-    ) {
-      Swal.fire("Error!", "All fields are required!", "error");
-      return;
-    }
+  // const handleCreatePayment = async () => {
+  //   if (
+  //     !newPayment.order_id ||
+  //     !newPayment.payment_method ||
+  //     !newPayment.payment_status ||
+  //     !newPayment.payment_date
+  //   ) {
+  //     Swal.fire("Error!", "All fields are required!", "error");
+  //     return;
+  //   }
 
-    const paymentData = { ...newPayment };
+  //   const paymentData = { ...newPayment };
 
-    try {
-      const response = await axios.post(
-        "http://localhost:5000/api/payments",
-        paymentData
-      );
-      fetchPayments();
-      setNewPayment({
-        order_id: "",
-        payment_method: "",
-        payment_status: "",
-        payment_date: "",
-      });
-      Swal.fire("Success!", response.data.message, "success"); // Tampilkan pesan dari backend
-    } catch (error) {
-      console.error("Error processing payment:", error);
-      const errorMessage =
-        error.response?.data?.message || "Failed to process payment."; // Ambil pesan kesalahan dari backend
-      Swal.fire("Error!", errorMessage, "error"); // Tampilkan pesan kesalahan
-    }
-  };
+  //   try {
+  //     const response = await axios.post(
+  //       "http://localhost:5000/api/payments",
+  //       paymentData
+  //     );
+  //     fetchPayments();
+  //     setNewPayment({
+  //       order_id: "",
+  //       payment_method: "",
+  //       payment_status: "",
+  //       payment_date: "",
+  //     });
+  //     Swal.fire("Success!", response.data.message, "success"); // Tampilkan pesan dari backend
+  //   } catch (error) {
+  //     console.error("Error processing payment:", error);
+  //     const errorMessage =
+  //       error.response?.data?.message || "Failed to process payment."; // Ambil pesan kesalahan dari backend
+  //     Swal.fire("Error!", errorMessage, "error"); // Tampilkan pesan kesalahan
+  //   }
+  // };
 
   const handleEditPayment = (payment) => {
     setEditPayment({ ...payment });

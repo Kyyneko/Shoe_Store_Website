@@ -4,13 +4,13 @@ import Swal from "sweetalert2";
 
 function AdminOrders() {
   const [orders, setOrders] = useState([]);
-  const [newOrder, setNewOrder] = useState({
-    user_id: localStorage.getItem("user_id"), // Ambil user_id dari localStorage
-    shoe_detail_id: "",
-    order_status: "",
-    order_date: "",
-    amount: "",
-  });
+  // const [newOrder, setNewOrder] = useState({
+  //   user_id: localStorage.getItem("user_id"), // Ambil user_id dari localStorage
+  //   shoe_detail_id: "",
+  //   order_status: "",
+  //   order_date: "",
+  //   amount: "",
+  // });
   const [editOrder, setEditOrder] = useState(null);
 
   // Set Axios header untuk semua permintaan
@@ -30,26 +30,6 @@ function AdminOrders() {
       })
       .catch((error) => {
         console.error("Error fetching orders:", error);
-      });
-  };
-
-  const handleCreateOrder = () => {
-    axios
-      .post("http://localhost:5000/api/orders", newOrder)
-      .then(() => {
-        fetchOrders();
-        setNewOrder({
-          user_id: localStorage.getItem("user_id"),
-          shoe_detail_id: "",
-          order_status: "",
-          order_date: "",
-          amount: "",
-        });
-        Swal.fire("Success!", "Order created successfully!", "success");
-      })
-      .catch((error) => {
-        console.error("Error creating order:", error);
-        Swal.fire("Error!", "Failed to create order.", "error");
       });
   };
 

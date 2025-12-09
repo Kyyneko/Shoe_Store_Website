@@ -1,4 +1,5 @@
 # app.py
+import os
 from flask import Flask, jsonify
 from config import Config
 from data_training import train_nmf_model
@@ -37,14 +38,27 @@ migrate = Migrate(app, db)
 jwt = JWTManager(app)
 
 # ⚠️ PERBAIKAN CORS: Harus explicitly allow Authorization header
+# Production-ready CORS
+if os.environ.get('RAILWAY_ENVIRONMENT'):
+    # Production (Railway)
+    allowed_origins = [
+        "https://rnr-webstore-6g88xzlnr-mahendra-kirana-mbs-projects.vercel.app",
+        "https://rnr-webstore-3pybq4g06-mahendra-kirana-mbs-projects.vercel.app",
+        "https://rnr-webstore-bofx44evs-mahendra-kirana-mbs-projects.vercel.app",
+        "*.vercel.app"
+    ]
+else:
+    # Development
+    allowed_origins = ["http://localhost:3000"]
+
 CORS(app, resources={
     r"/api/*": {
-        "origins": ["http://localhost:3000"],  # React dev server
+        "origins": allowed_origins,
         "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-        "allow_headers": ["Content-Type", "Authorization"],  # ← CRITICAL!
+        "allow_headers": ["Content-Type", "Authorization"],
         "expose_headers": ["Content-Type"],
         "supports_credentials": True,
-        "max_age": 3600  # Cache preflight request selama 1 jam
+        "max_age": 3600
     }
 })
 
@@ -63,6 +77,17 @@ def train_recommendation():
         app.logger.error(f'Error saat melatih model: {str(e)}')
         return jsonify({"error": str(e)}), 500
 
+
+# =============== ROOT ROUTE FOR HEALTHCHECK ===============
+@app.route('/')
+def health_check():
+    """Health check endpoint for Railway"""
+    return jsonify({
+        "status": "ok",
+        "message": "RNR Backend API is running!",
+        "service": "RNR Webstore Backend",
+        "version": "1.0.0"
+    }), 200
 
 # =============== REGISTER BLUEPRINTS ===============
 app.register_blueprint(users_bp)
@@ -142,10 +167,15 @@ if __name__ == '__main__':
     # Optional: Auto-create tables
     # with app.app_context():
     #     db.create_all()
-    
+
+    # Get port from environment (for Railway) or default to 5000
+    port = int(os.environ.get('PORT', 5000))
+
     print("\nStarting Flask Server...")
     print(f"JWT_SECRET_KEY configured: {'OK' if app.config.get('JWT_SECRET_KEY') else 'MISSING'}")
-    print(f"CORS enabled for: http://localhost:3000")
-    print(f"Server running on: http://0.0.0.0:5000\n")
-    
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    print(f"Environment: {'Production (Railway)' if os.environ.get('RAILWAY_ENVIRONMENT') else 'Development'}")
+    print(f"Server running on: http://0.0.0.0:{port}\n")
+
+    # Run with production settings on Railway
+    debug_mode = False if os.environ.get('RAILWAY_ENVIRONMENT') else True
+    app.run(host='0.0.0.0', port=port, debug=debug_mode)

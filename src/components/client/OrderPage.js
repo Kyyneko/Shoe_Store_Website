@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import axios from "axios";
 
 function OrderPage({ userId, accessToken }) {
@@ -6,21 +6,10 @@ function OrderPage({ userId, accessToken }) {
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [showModal, setShowModal] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState(null);
   const itemsPerPage = 8;
 
-  useEffect(() => {
-    console.log("OrderPage received props:", { userId, accessToken });
-    if (userId && accessToken) {
-      fetchOrders();
-    } else {
-      setError("User ID or Token not found");
-      setLoading(false);
-    }
-  }, [userId, accessToken]);
-
-  const fetchOrders = async () => {
+  const fetchOrders = useCallback(async () => {
     try {
       setLoading(true);
       const response = await axios.get(
@@ -38,7 +27,17 @@ function OrderPage({ userId, accessToken }) {
       setError("Failed to fetch orders. Please try again later.");
       setLoading(false);
     }
-  };
+  }, [userId, accessToken]);
+
+  useEffect(() => {
+    console.log("OrderPage received props:", { userId, accessToken });
+    if (userId && accessToken) {
+      fetchOrders();
+    } else {
+      setError("User ID or Token not found");
+      setLoading(false);
+    }
+  }, [userId, accessToken, fetchOrders]);
 
   const indexOfLastOrder = currentPage * itemsPerPage;
   const indexOfFirstOrder = indexOfLastOrder - itemsPerPage;

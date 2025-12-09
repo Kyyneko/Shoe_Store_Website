@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
+import API_URL from "../../config/api";
 
 function Cart({ userId, accessToken }) {
   const navigate = useNavigate();
@@ -12,22 +13,13 @@ function Cart({ userId, accessToken }) {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 8;
 
-  useEffect(() => {
-    if (userId && accessToken) {
-      fetchCartItems();
-    } else {
-      setError("User ID or Token not found");
-      setLoading(false);
-    }
-  }, [userId, accessToken]);
-
-  const fetchCartItems = async () => {
+  const fetchCartItems = useCallback(async () => {
     try {
       setLoading(true);
       console.log('Fetching cart for user:', userId);
       console.log('Token:', accessToken ? 'exists' : 'missing');
 
-      const response = await fetch(`http://localhost:5000/api/cart/${userId}`, {
+      const response = await fetch(`${API_URL}/cart/${userId}`, {
         headers: {
           Authorization: `Bearer ${accessToken}`,
           "Content-Type": "application/json",
@@ -61,14 +53,23 @@ function Cart({ userId, accessToken }) {
       setError("Failed to load cart. Please try again.");
       setLoading(false);
     }
-  };
+  }, [userId, accessToken, fetchShoesDetails]);
 
-  const fetchShoesDetails = async (shoeIds) => {
+  useEffect(() => {
+    if (userId && accessToken) {
+      fetchCartItems();
+    } else {
+      setError("User ID or Token not found");
+      setLoading(false);
+    }
+  }, [userId, accessToken, fetchCartItems]);
+
+  const fetchShoesDetails = useCallback(async (shoeIds) => {
     try {
       if (shoeIds.length > 0) {
         const shoes = await Promise.all(
           shoeIds.map((id) =>
-            fetch(`http://localhost:5000/api/shoes/${id}`, {
+            fetch(`${API_URL}/shoes/${id}`, {
               headers: {
                 Authorization: `Bearer ${accessToken}`,
                 "Content-Type": "application/json",
@@ -81,7 +82,7 @@ function Cart({ userId, accessToken }) {
     } catch (error) {
       setError(error.message);
     }
-  };
+  }, []);
 
   const handleDelete = async (id) => {
     try {
@@ -89,7 +90,7 @@ function Cart({ userId, accessToken }) {
         "Are you sure you want to delete this item?"
       );
       if (confirmDelete) {
-        await fetch(`http://localhost:5000/api/cart/${id}`, {
+        await fetch(`${API_URL}/cart/${id}`, {
           method: "DELETE",
           headers: {
             Authorization: `Bearer ${accessToken}`,

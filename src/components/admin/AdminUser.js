@@ -1,7 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import axios from "axios";
 import Swal from "sweetalert2";
-import { useNavigate } from "react-router-dom";
 import Modal from "react-modal";
 
 // Set up the modal styles
@@ -9,17 +8,15 @@ Modal.setAppElement("#root");
 
 function AdminUser() {
   const [users, setUsers] = useState([]);
-  const [newUser, setNewUser] = useState({
-    username: "",
-    password: "",
-    email: "",
-    first_name: "",
-    last_name: "",
-    role: "User",
-  });
+  // const [newUser, setNewUser] = useState({
+  //   username: "",
+  //   password: "",
+  //   email: "",
+  //   first_name: "",
+  //   last_name: "",
+  //   role: "User",
+  // });
   const [editUser, setEditUser] = useState(null);
-  const [modalIsOpen, setModalIsOpen] = useState(false);
-  const navigate = useNavigate();
 
   // Function to get the JWT token from localStorage
   const getToken = () => {
@@ -27,11 +24,7 @@ function AdminUser() {
   };
 
   // Fetch all users from API
-  useEffect(() => {
-    fetchUsers();
-  }, []);
-
-  const fetchUsers = () => {
+  const fetchUsers = useCallback(() => {
     axios
       .get("http://localhost:5000/api/users", {
         headers: {
@@ -40,34 +33,38 @@ function AdminUser() {
       })
       .then((response) => setUsers(response.data))
       .catch((error) => console.error("Error fetching users:", error));
-  };
+  }, []);
 
-  // Create new user
-  const handleCreateUser = () => {
-    axios
-      .post("http://localhost:5000/api/users/register", newUser, {
-        headers: {
-          Authorization: `Bearer ${getToken()}`, // Add JWT token to Authorization header
-        },
-      })
-      .then(() => {
-        fetchUsers();
-        setModalIsOpen(false);
-        setNewUser({
-          username: "",
-          password: "",
-          email: "",
-          first_name: "",
-          last_name: "",
-          role: "User",
-        });
-        Swal.fire("Success!", "User created successfully!", "success");
-      })
-      .catch((error) => {
-        console.error("Error creating user:", error);
-        Swal.fire("Error!", "Failed to create user.", "error");
-      });
-  };
+  useEffect(() => {
+    fetchUsers();
+  }, [fetchUsers]);
+
+  // Create new user (commented out - not used)
+  // const handleCreateUser = () => {
+  //   axios
+  //     .post("http://localhost:5000/api/users/register", newUser, {
+  //       headers: {
+  //         Authorization: `Bearer ${getToken()}`, // Add JWT token to Authorization header
+  //       },
+  //     })
+  //     .then(() => {
+  //       fetchUsers();
+  //       setModalIsOpen(false);
+  //       setNewUser({
+  //         username: "",
+  //         password: "",
+  //         email: "",
+  //         first_name: "",
+  //         last_name: "",
+  //         role: "User",
+  //       });
+  //       Swal.fire("Success!", "User created successfully!", "success");
+  //     })
+  //     .catch((error) => {
+  //       console.error("Error creating user:", error);
+  //       Swal.fire("Error!", "Failed to create user.", "error");
+  //     });
+  // };
 
   // Edit existing user
   const handleEditUser = (user) => {
@@ -242,74 +239,6 @@ function AdminUser() {
           </tbody>
         </table>
       </div>
-      {/* Modal for Creating User
-      <Modal
-        isOpen={modalIsOpen}
-        onRequestClose={() => setModalIsOpen(false)}
-        className="bg-gray-800 p-6 rounded-md shadow-lg w-96"
-        overlayClassName="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50"
-      >
-        <h2 className="text-xl font-bold mb-4">Add New User</h2>
-        <input
-          type="text"
-          placeholder="Username"
-          value={newUser.username}
-          onChange={(e) => setNewUser({ ...newUser, username: e.target.value })}
-          className="p-2 border rounded-md bg-gray-700 text-white placeholder-gray-400 mb-2 w-full"
-        />
-        <input
-          type="password"
-          placeholder="Password"
-          value={newUser.password}
-          onChange={(e) => setNewUser({ ...newUser, password: e.target.value })}
-          className="p-2 border rounded-md bg-gray-700 text-white placeholder-gray-400 mb-2 w-full"
-        />
-        <input
-          type="email"
-          placeholder="Email"
-          value={newUser.email}
-          onChange={(e) => setNewUser({ ...newUser, email: e.target.value })}
-          className="p-2 border rounded-md bg-gray-700 text-white placeholder-gray-400 mb-2 w-full"
-        />
-        <input
-          type="text"
-          placeholder="First Name"
-          value={newUser.first_name}
-          onChange={(e) =>
-            setNewUser({ ...newUser, first_name: e.target.value })
-          }
-          className="p-2 border rounded-md bg-gray-700 text-white placeholder-gray-400 mb-2 w-full"
-        />
-        <input
-          type="text"
-          placeholder="Last Name"
-          value={newUser.last_name}
-          onChange={(e) =>
-            setNewUser({ ...newUser, last_name: e.target.value })
-          }
-          className="p-2 border rounded-md bg-gray-700 text-white placeholder-gray-400 mb-4 w-full"
-        />
-        <select
-          value={newUser.role}
-          onChange={(e) => setNewUser({ ...newUser, role: e.target.value })}
-          className="p-2 border rounded-md bg-gray-700 text-white mb-4 w-full"
-        >
-          <option value="User">User</option>
-          <option value="Admin">Admin</option>
-        </select>
-        <button
-          onClick={handleCreateUser}
-          className="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 transition duration-300"
-        >
-          Create User
-        </button>
-        <button
-          onClick={() => setModalIsOpen(false)}
-          className="bg-gray-500 text-white px-4 py-2 rounded-md hover:bg-gray-600 transition duration-300 ml-2"
-        >
-          Cancel
-        </button>
-      </Modal> */}
     </div>
   );
 }
